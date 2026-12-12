@@ -16,6 +16,7 @@ import { ScreenContainer } from '../../components/ScreenContainer';
 import { ExploreStackParamList } from '../../navigation/types';
 import { useAppTheme } from '../../theme/useAppTheme';
 import { radius, spacing } from '../../theme/tokens';
+import { toggleFavouriteCountry } from '../favourites/favouritesSlice';
 import { CountryCard } from './CountryCard';
 import { fetchCountries, setSearchQuery, setSelectedRegion } from './countriesSlice';
 
@@ -30,6 +31,7 @@ export const CountryListScreen: React.FC<Props> = ({ navigation }) => {
   const { items, status, error, searchQuery, selectedRegion, isOfflineCache } =
     useAppSelector((state) => state.countries);
   const notes = useAppSelector((state) => state.journal.notes);
+  const favouriteCodes = useAppSelector((state) => state.favourites.codes);
   const travelerName = useAppSelector((state) => state.settings.travelerName);
 
   useEffect(() => {
@@ -38,16 +40,10 @@ export const CountryListScreen: React.FC<Props> = ({ navigation }) => {
     }
   }, [status, dispatch]);
 
-  const notesByCountry = useMemo(() => {
-    const map: Record<string, { count: number; favorite: boolean }> = {};
+  const noteCountByCountry = useMemo(() => {
+    const map: Record<string, number> = {};
     for (const note of notes) {
-      if (!map[note.countryCode]) {
-        map[note.countryCode] = { count: 0, favorite: false };
-      }
-      map[note.countryCode].count += 1;
-      if (note.isFavorite) {
-        map[note.countryCode].favorite = true;
-      }
+      map[note.countryCode] = (map[note.countryCode] || 0) + 1;
     }
     return map;
   }, [notes]);
@@ -175,19 +171,17 @@ export const CountryListScreen: React.FC<Props> = ({ navigation }) => {
           contentContainerStyle={styles.listContent}
           initialNumToRender={12}
           maxToRenderPerBatch={12}
-          renderItem={({ item }) => {
-            const meta = notesByCountry[item.cca3];
-            return (
-              <CountryCard
-                country={item}
-                noteCount={meta?.count || 0}
-                hasFavorite={Boolean(meta?.favorite)}
-                onPress={() =>
-                  navigation.navigate('CountryDetail', { countryCode: item.cca3 })
-                }
-              />
-            );
-          }}
+          renderItem={({ item }) => (
+            <CountryCard
+              country={item}
+              noteCount={noteCountByCountry[item.cca3] || 0}
+              isFavorite={favouriteCodes.includes(item.cca3)}
+              onToggleFavorite={() => void dispatch(toggleFavouriteCountry(item.cca3))}
+              onPress={() =>
+                navigation.navigate('CountryDetail', { countryCode: item.cca3 })
+              }
+            />
+          )}
           ListEmptyComponent={
             <View style={styles.centered}>
               <Text style={[styles.statusText, { color: colors.textMuted }]}>

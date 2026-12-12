@@ -9,22 +9,27 @@ import {
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppSelector } from '../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { ScrapbookCard } from '../../components/ScrapbookCard';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { StampBadge } from '../../components/StampBadge';
 import { ExploreStackParamList } from '../../navigation/types';
 import { useAppTheme } from '../../theme/useAppTheme';
 import { radius, spacing } from '../../theme/tokens';
+import { toggleFavouriteCountry } from '../favourites/favouritesSlice';
 
 type Props = NativeStackScreenProps<ExploreStackParamList, 'CountryDetail'>;
 
 export const CountryDetailScreen: React.FC<Props> = ({ route, navigation }) => {
   const { countryCode } = route.params;
+  const dispatch = useAppDispatch();
   const { colors } = useAppTheme();
 
   const countries = useAppSelector((state) => state.countries.items);
   const allNotes = useAppSelector((state) => state.journal.notes);
+  const isFavorite = useAppSelector((state) =>
+    state.favourites.codes.includes(countryCode)
+  );
 
   const country = useMemo(
     () => countries.find((c) => c.cca3 === countryCode),
@@ -74,7 +79,17 @@ export const CountryDetailScreen: React.FC<Props> = ({ route, navigation }) => {
         <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
           {country.name.common}
         </Text>
-        <View style={{ width: 38 }} />
+        <Pressable
+          onPress={() => void dispatch(toggleFavouriteCountry(country.cca3))}
+          style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          accessibilityLabel={isFavorite ? 'Remove from favourites' : 'Save to favourites'}
+        >
+          <Ionicons
+            name={isFavorite ? 'bookmark' : 'bookmark-outline'}
+            size={20}
+            color={isFavorite ? colors.accent : colors.text}
+          />
+        </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>

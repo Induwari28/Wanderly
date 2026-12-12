@@ -9,6 +9,7 @@ import { RegisterScreen } from '../features/auth/RegisterScreen';
 import { WelcomeScreen } from '../features/auth/WelcomeScreen';
 import { CountryDetailScreen } from '../features/countries/CountryDetailScreen';
 import { CountryListScreen } from '../features/countries/CountryListScreen';
+import { FavouritesScreen } from '../features/favourites/FavouritesScreen';
 import { JournalHomeScreen } from '../features/journal/JournalHomeScreen';
 import { NoteEditorScreen } from '../features/journal/NoteEditorScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
@@ -16,12 +17,14 @@ import { useAppTheme } from '../theme/useAppTheme';
 import {
   AuthStackParamList,
   ExploreStackParamList,
+  FavouritesStackParamList,
   JournalStackParamList,
   RootTabParamList,
 } from './types';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const ExploreStack = createNativeStackNavigator<ExploreStackParamList>();
+const FavouritesStack = createNativeStackNavigator<FavouritesStackParamList>();
 const JournalStack = createNativeStackNavigator<JournalStackParamList>();
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
@@ -39,6 +42,14 @@ const ExploreNavigator: React.FC = () => (
     <ExploreStack.Screen name="CountryDetail" component={CountryDetailScreen} />
     <ExploreStack.Screen name="NoteEditor" component={NoteEditorScreen} />
   </ExploreStack.Navigator>
+);
+
+const FavouritesNavigator: React.FC = () => (
+  <FavouritesStack.Navigator screenOptions={{ headerShown: false }}>
+    <FavouritesStack.Screen name="FavouritesHome" component={FavouritesScreen} />
+    <FavouritesStack.Screen name="CountryDetail" component={CountryDetailScreen} />
+    <FavouritesStack.Screen name="NoteEditor" component={NoteEditorScreen} />
+  </FavouritesStack.Navigator>
 );
 
 const JournalNavigator: React.FC = () => (
@@ -91,6 +102,8 @@ export const RootNavigator: React.FC = () => {
               let iconName: keyof typeof Ionicons.glyphMap = 'compass-outline';
               if (route.name === 'ExploreTab') {
                 iconName = focused ? 'compass' : 'compass-outline';
+              } else if (route.name === 'FavouritesTab') {
+                iconName = focused ? 'bookmark' : 'bookmark-outline';
               } else if (route.name === 'JournalTab') {
                 iconName = focused ? 'journal' : 'journal-outline';
               } else if (route.name === 'SettingsTab') {
@@ -104,6 +117,11 @@ export const RootNavigator: React.FC = () => {
             name="ExploreTab"
             component={ExploreNavigator}
             options={{ title: 'Explore' }}
+          />
+          <Tab.Screen
+            name="FavouritesTab"
+            component={FavouritesNavigator}
+            options={{ title: 'Passport' }}
           />
           <Tab.Screen
             name="JournalTab"
