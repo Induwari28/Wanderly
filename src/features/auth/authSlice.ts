@@ -32,14 +32,33 @@ const initialState: AuthState = {
   error: null,
 };
 
-export const hydrateAuth = createAsyncThunk('auth/hydrate', async () => {
-  const token = await loadSecureItem(STORAGE_KEYS.AUTH_TOKEN);
-  const user = await loadJson<AuthUser>(STORAGE_KEYS.AUTH_USER);
-  if (token && user) {
-    return { ...user, token };
+function isStoredAuthUser(value: unknown): value is Omit<AuthUser, 'token'> {
+  if (typeof value !== 'object' || value === null) return false;
+  const user = value as Record<string, unknown>;
+  return (
+    typeof user.id === 'number' &&
+    typeof user.username === 'string' &&
+    typeof user.email === 'string' &&
+    typeof user.firstName === 'string' &&
+    typeof user.lastName === 'string'
+  );
+}
+
+export const hydrateAuth = createAsyncThunk(
+  'auth/hydrate',
+  async (_, { rejectWithValue }) => {
+    try {
+      const token = await loadSecureItem(STORAGE_KEYS.AUTH_TOKEN);
+      const user = await loadJson<unknown>(STORAGE_KEYS.AUTH_USER);
+      if (token && isStoredAuthUser(user)) {
+        return { ...user, token };
+      }
+      return null;
+    } catch {
+      return rejectWithValue('Unable to restore the saved session.');
+    }
   }
-  return null;
-});
+);
 
 export const loginUser = createAsyncThunk(
   'auth/login',
@@ -179,6 +198,14 @@ const authSlice = createSlice({
       .addCase(hydrateAuth.fulfilled, (state, action) => {
         state.user = action.payload;
         state.hydrated = true;
+        state.error = null;
+      })
+      .addCase(hydrateAuth.rejected, (state, action) => {
+        state.hydrated = true;
+        state.error =
+          typeof action.payload === 'string'
+            ? action.payload
+            : 'Unable to restore the saved session.';
       })
       .addCase(loginUser.pending, (state) => {
         state.status = 'loading';

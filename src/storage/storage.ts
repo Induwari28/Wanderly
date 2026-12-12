@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 export const STORAGE_KEYS = {
@@ -32,6 +31,7 @@ export async function saveSecureItem(key: string, value: string): Promise<void> 
     await AsyncStorage.setItem(`secure_${key}`, value);
     return;
   }
+  const SecureStore = await import('expo-secure-store');
   await SecureStore.setItemAsync(key, value);
 }
 
@@ -39,6 +39,7 @@ export async function loadSecureItem(key: string): Promise<string | null> {
   if (Platform.OS === 'web') {
     return AsyncStorage.getItem(`secure_${key}`);
   }
+  const SecureStore = await import('expo-secure-store');
   return SecureStore.getItemAsync(key);
 }
 
@@ -47,5 +48,6 @@ export async function deleteSecureItem(key: string): Promise<void> {
     await AsyncStorage.removeItem(`secure_${key}`);
     return;
   }
+  const SecureStore = await import('expo-secure-store');
   await SecureStore.deleteItemAsync(key);
 }

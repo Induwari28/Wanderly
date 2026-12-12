@@ -61,6 +61,7 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     padding: spacing.lg,
     justifyContent: 'space-between',
   },

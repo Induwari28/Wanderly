@@ -17,7 +17,7 @@ const initialState: SettingsState = {
 export const hydrateSettings = createAsyncThunk('settings/hydrate', async () => {
   const [savedTheme, savedName] = await Promise.all([
     loadSecureItem(STORAGE_KEYS.THEME_MODE),
-    loadSecureItem(STORAGE_KEYS.TRAVELER_ALIAS),
+    loadSecureItem(STORAGE_KEYS.TRAVELER_NAME),
   ]);
   return {
     themeMode: savedTheme === 'dark' ? 'dark' : 'light',
@@ -37,7 +37,7 @@ export const persistTravelerName = createAsyncThunk(
   'settings/persistName',
   async (name: string) => {
     const trimmed = name.trim() || 'Explorer';
-    await saveSecureItem(STORAGE_KEYS.TRAVELER_ALIAS, trimmed);
+    await saveSecureItem(STORAGE_KEYS.TRAVELER_NAME, trimmed);
     return trimmed;
   }
 );

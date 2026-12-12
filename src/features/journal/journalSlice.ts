@@ -13,7 +13,7 @@ const initialState: JournalState = {
 };
 
 export const hydrateJournal = createAsyncThunk('journal/hydrate', async () => {
-  const saved = await loadJson<TravelNote[]>(STORAGE_KEYS.JOURNAL_NOTES);
+  const saved = await loadJson<TravelNote[]>(STORAGE_KEYS.TRAVEL_NOTES);
   return saved ?? [];
 });
 
@@ -25,7 +25,7 @@ export const upsertTravelNote = createAsyncThunk(
     const updated = exists
       ? state.journal.notes.map((n) => (n.id === note.id ? note : n))
       : [note, ...state.journal.notes];
-    await saveJson(STORAGE_KEYS.JOURNAL_NOTES, updated);
+    await saveJson(STORAGE_KEYS.TRAVEL_NOTES, updated);
     return updated;
   }
 );
@@ -35,7 +35,7 @@ export const deleteTravelNote = createAsyncThunk(
   async (noteId: string, { getState }) => {
     const state = getState() as { journal: JournalState };
     const updated = state.journal.notes.filter((n) => n.id !== noteId);
-    await saveJson(STORAGE_KEYS.JOURNAL_NOTES, updated);
+    await saveJson(STORAGE_KEYS.TRAVEL_NOTES, updated);
     return updated;
   }
 );

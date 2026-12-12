@@ -1,30 +1,36 @@
 import React from 'react';
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { Platform, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppTheme } from '../theme/useAppTheme';
 
 interface Props {
   children: React.ReactNode;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export const ScreenContainer: React.FC<Props> = ({ children, style }) => {
   const { colors } = useAppTheme();
   return (
     <SafeAreaView
+      style={[
+        styles.base,
+        Platform.OS === 'web' && styles.webContainer,
+        { backgroundColor: colors.background },
+        style,
+      ]}
       edges={['top', 'left', 'right']}
-      style={[styles.safe, { backgroundColor: colors.background }]}
     >
-      <View style={[styles.inner, style]}>{children}</View>
+      {children}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safe: {
+  base: {
     flex: 1,
   },
-  inner: {
-    flex: 1,
+  webContainer: {
+    minHeight: '100vh' as any,
+    width: '100%',
   },
 });
