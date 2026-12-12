@@ -15,6 +15,7 @@ import { ScreenContainer } from '../../components/ScreenContainer';
 import { StampBadge } from '../../components/StampBadge';
 import { useAppTheme } from '../../theme/useAppTheme';
 import { radius, spacing } from '../../theme/tokens';
+import { logoutUser } from '../auth/authSlice';
 import {
   persistThemeMode,
   persistTravelerName,
@@ -27,6 +28,7 @@ export const SettingsScreen: React.FC = () => {
   const travelerName = useAppSelector((state) => state.settings.travelerName);
   const notesCount = useAppSelector((state) => state.journal.notes.length);
   const cachedCount = useAppSelector((state) => state.countries.items.length);
+  const authUser = useAppSelector((state) => state.auth.user);
 
   const [nameInput, setNameInput] = useState(travelerName);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -147,6 +149,47 @@ export const SettingsScreen: React.FC = () => {
             </Text>
           </View>
         </ScrapbookCard>
+
+        {authUser && (
+          <>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Signed-In Account
+            </Text>
+            <ScrapbookCard style={{ gap: spacing.sm }}>
+              <View style={styles.infoRow}>
+                <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
+                  Account Holder
+                </Text>
+                <Text style={[styles.infoVal, { color: colors.text }]}>
+                  {authUser.firstName} {authUser.lastName}
+                </Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
+                  Email
+                </Text>
+                <Text style={[styles.infoVal, { color: colors.text }]}>
+                  {authUser.email}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => void dispatch(logoutUser())}
+                style={[
+                  styles.saveBtn,
+                  {
+                    backgroundColor: colors.danger,
+                    alignSelf: 'flex-start',
+                    marginTop: spacing.xs,
+                  },
+                ]}
+              >
+                <Text style={[styles.saveBtnText, { color: '#FFFFFF' }]}>
+                  Log Out
+                </Text>
+              </Pressable>
+            </ScrapbookCard>
+          </>
+        )}
       </ScrollView>
     </ScreenContainer>
   );

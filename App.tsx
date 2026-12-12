@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from './src/app/hooks';
 import { store } from './src/app/store';
+import { hydrateAuth } from './src/features/auth/authSlice';
 import { hydrateJournal } from './src/features/journal/journalSlice';
 import { hydrateSettings } from './src/features/settings/settingsSlice';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -13,6 +14,7 @@ const AppContent: React.FC = () => {
   const themeMode = useAppSelector((state) => state.settings.themeMode);
 
   useEffect(() => {
+    void dispatch(hydrateAuth());
     void dispatch(hydrateSettings());
     void dispatch(hydrateJournal());
   }, [dispatch]);
