@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   scroll: {
-    paddingBottom: spacing.xl,
+  paddingBottom: 100,
   },
   sectionTitle: {
     fontSize: 15,

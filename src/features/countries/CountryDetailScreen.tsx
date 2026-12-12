@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 120,
   },
   heroCard: {
     padding: spacing.sm + 4,

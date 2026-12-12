@@ -47,7 +47,10 @@ const journalSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(hydrateJournal.fulfilled, (state, action) => {
-        state.notes = action.payload;
+        state.notes = action.payload.map((note) => ({
+          ...note,
+          photoUris: note.photoUris.filter((uri) => !uri.startsWith('blob:')),
+        }));
         state.hydrated = true;
       })
       .addCase(upsertTravelNote.fulfilled, (state, action) => {

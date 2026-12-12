@@ -34,6 +34,20 @@ describe('journalSlice', () => {
     expect(state.notes[0].countryCode).toBe('LKA');
   });
 
+  it('removes temporary blob photo URIs when hydrating notes', () => {
+    const state = journalReducer(undefined, {
+      type: hydrateJournal.fulfilled.type,
+      payload: [
+        {
+          ...sampleNote,
+          photoUris: ['blob:https://wanderly.test/temp-photo', 'data:image/jpeg;base64,abc'],
+        },
+      ],
+    });
+
+    expect(state.notes[0].photoUris).toEqual(['data:image/jpeg;base64,abc']);
+  });
+
   it('adds and updates a travel note via upsertTravelNote.fulfilled', () => {
     const added = journalReducer(undefined, {
       type: upsertTravelNote.fulfilled.type,

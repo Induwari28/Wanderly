@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   listContent: {
-    paddingBottom: spacing.xl,
+    paddingBottom: 120,
   },
   cardTop: {
     flexDirection: 'row',

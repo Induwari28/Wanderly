@@ -87,17 +87,16 @@ export const RootNavigator: React.FC = () => {
             tabBarActiveTintColor: colors.primary,
             tabBarInactiveTintColor: colors.textMuted,
             tabBarStyle: {
-              backgroundColor: colors.surface,
-              borderTopColor: colors.border,
-              minHeight: 64,
-              paddingBottom: 8,
-              paddingTop: 6,
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+            height: 70,
+            paddingBottom: 10,
+            paddingTop: 6,
             },
-            tabBarLabelStyle: {
-              fontSize: 11,
-              fontWeight: '700',
-              marginBottom: 2,
-            },
+          tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '700',
+    },
             tabBarIcon: ({ focused, color, size }) => {
               let iconName: keyof typeof Ionicons.glyphMap = 'compass-outline';
               if (route.name === 'ExploreTab') {

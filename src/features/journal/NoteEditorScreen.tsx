@@ -49,10 +49,69 @@ export const NoteEditorScreen: React.FC<Props> = ({ route, navigation }) => {
       setTitle(existingNote.title);
       setVisitDate(existingNote.visitDate);
       setBody(existingNote.body);
-      setPhotoUris(existingNote.photoUris);
+      setPhotoUris(existingNote.photoUris.filter((uri) => !uri.startsWith('blob:')));
       setIsFavorite(existingNote.isFavorite);
     }
   }, [existingNote]);
+
+  const toPersistentUri = async (
+    asset: ImagePicker.ImagePickerAsset
+  ): Promise<string> => {
+    if (
+      Platform.OS === 'web' &&
+      (!asset.base64 || asset.uri.startsWith('blob:'))
+    ) {
+      return new Promise((resolve, reject) => {
+        const image = document.createElement('img');
+        image.onload = () => {
+          try {
+            if (!image.naturalWidth || !image.naturalHeight) {
+              reject(new Error('The selected photo has invalid dimensions.'));
+              return;
+            }
+
+            const scale = Math.min(1, 800 / image.naturalWidth);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+            const context = canvas.getContext('2d');
+            if (!context) {
+              reject(new Error('Could not prepare the selected photo.'));
+              return;
+            }
+
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.7));
+          } catch (error) {
+            reject(error);
+          }
+        };
+        image.onerror = () => reject(new Error('Could not load the selected photo.'));
+        image.src = asset.uri;
+      });
+    }
+
+    if (asset.base64) {
+      return `data:image/jpeg;base64,${asset.base64}`;
+    }
+    return asset.uri;
+  };
+
+  const addPhoto = async (asset: ImagePicker.ImagePickerAsset) => {
+    try {
+      const uri = await toPersistentUri(asset);
+      setPhotoUris((prev) => [...prev, uri]);
+    } catch (error) {
+      console.error('Unable to prepare selected photo:', error);
+      const message = 'The selected photo could not be saved. Please try another photo.';
+      if (Platform.OS === 'web') {
+        window.alert(message);
+      } else {
+        Alert.alert('Photo Unavailable', message);
+      }
+    }
+  };
 
   const handlePickFromGallery = async () => {
     if (Platform.OS !== 'web') {
@@ -69,11 +128,12 @@ export const NoteEditorScreen: React.FC<Props> = ({ route, navigation }) => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      quality: 0.75,
+      quality: 0.4,
+      base64: true,
     });
 
-    if (!result.canceled && result.assets?.[0]?.uri) {
-      setPhotoUris((prev) => [...prev, result.assets[0].uri]);
+    if (!result.canceled && result.assets?.[0]) {
+      await addPhoto(result.assets[0]);
     }
   };
 
@@ -94,11 +154,12 @@ export const NoteEditorScreen: React.FC<Props> = ({ route, navigation }) => {
 
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
-      quality: 0.75,
+      quality: 0.4,
+      base64: true,
     });
 
-    if (!result.canceled && result.assets?.[0]?.uri) {
-      setPhotoUris((prev) => [...prev, result.assets[0].uri]);
+    if (!result.canceled && result.assets?.[0]) {
+      await addPhoto(result.assets[0]);
     }
   };
 
@@ -240,7 +301,7 @@ export const NoteEditorScreen: React.FC<Props> = ({ route, navigation }) => {
             <TextInput
               value={visitDate}
               onChangeText={setVisitDate}
-              placeholder="2026-12-12"
+              placeholder="2026-12-13"
               placeholderTextColor={colors.textMuted}
               style={[
                 styles.input,
@@ -393,7 +454,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 120,
   },
   destinationRow: {
     flexDirection: 'row',

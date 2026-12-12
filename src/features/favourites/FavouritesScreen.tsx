@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   listContent: {
-    paddingBottom: spacing.xl,
+    paddingBottom: 120,
   },
   stampCard: {
     padding: spacing.sm + 4,

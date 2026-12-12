@@ -83,6 +83,29 @@ export const CountryListScreen: React.FC<Props> = ({ navigation }) => {
           <Text style={[styles.offlineText, { color: colors.text }]}>
             Offline Mode — Showing saved atlas cache
           </Text>
+          <Pressable
+            onPress={() => dispatch(fetchCountries())}
+            disabled={status === 'loading'}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh Atlas"
+            style={[
+              styles.refreshButton,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                opacity: status === 'loading' ? 0.6 : 1,
+              },
+            ]}
+          >
+            {status === 'loading' ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Ionicons name="refresh-outline" size={15} color={colors.primary} />
+            )}
+            <Text style={[styles.refreshText, { color: colors.primary }]}>
+              Refresh Atlas
+            </Text>
+          </Pressable>
         </View>
       )}
 
@@ -225,6 +248,20 @@ const styles = StyleSheet.create({
   offlineText: {
     fontSize: 12,
     fontWeight: '600',
+    flex: 1,
+  },
+  refreshButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
+  refreshText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   searchBox: {
     flexDirection: 'row',
