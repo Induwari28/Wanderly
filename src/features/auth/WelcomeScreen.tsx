@@ -25,7 +25,9 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
         >
           <Ionicons name="compass" size={40} color={colors.primaryText} />
         </View>
-        <StampBadge label="Discover Beyond Borders" variant="accent" />
+        <View style={styles.badgeWrap}>
+          <StampBadge label="Discover Beyond Borders" variant="accent" />
+        </View>
         <Text style={[styles.title, { color: colors.text }]}>Wanderly</Text>
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>
           Explore world destinations, collect dream passport stamps, and preserve
@@ -70,6 +72,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm + 4,
+  },
+  badgeWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emblem: {
     width: 80,
