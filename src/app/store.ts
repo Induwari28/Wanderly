@@ -1,10 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
+import authReducer from '../features/auth/authSlice';
 import countriesReducer from '../features/countries/countriesSlice';
 import journalReducer from '../features/journal/journalSlice';
 import settingsReducer from '../features/settings/settingsSlice';
 
 export const store = configureStore({
   reducer: {
+    auth: authReducer,
     countries: countriesReducer,
     journal: journalReducer,
     settings: settingsReducer,

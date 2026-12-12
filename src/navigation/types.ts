@@ -1,5 +1,11 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
 
+export type AuthStackParamList = {
+  Welcome: undefined;
+  Login: undefined;
+  Register: undefined;
+};
+
 export type ExploreStackParamList = {
   CountryList: undefined;
   CountryDetail: { countryCode: string };

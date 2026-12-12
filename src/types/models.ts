@@ -1,3 +1,14 @@
+export type ThemeMode = 'light' | 'dark';
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  token: string;
+}
+
 export interface Country {
   cca3: string;
   name: {
@@ -12,25 +23,21 @@ export interface Country {
   flags: {
     png: string;
     svg?: string;
-    alt?: string;
   };
   currencies?: Record<string, { name: string; symbol?: string }>;
   languages?: Record<string, string>;
   borders?: string[];
   timezones?: string[];
-  latlng?: number[];
 }
 
 export interface TravelNote {
   id: string;
-  countryCode: string; // matches Country.cca3
+  countryCode: string;
   countryName: string;
   title: string;
   body: string;
   visitDate: string;
-  photoUris: string[]; // supports gallery & camera images
+  photoUris: string[];
   isFavorite: boolean;
   updatedAt: string;
 }
-
-export type ThemeMode = 'light' | 'dark';
