@@ -20,18 +20,38 @@ const initialState: CountriesState = {
   isOfflineCache: false,
 };
 
-const API_URL =
-  'https://restcountries.com/v3.1/all?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages,borders,timezones,latlng';
+// REST Countries v3.1 /all supports up to 10 comma-separated fields
+const PRIMARY_API_URL =
+  'https://restcountries.com/v3.1/all?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages';
+
+const FALLBACK_API_URLS = [
+  'https://restcountries.com/v3.1/region/asia?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages',
+  'https://restcountries.com/v3.1/region/europe?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages',
+  'https://restcountries.com/v3.1/region/americas?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages',
+  'https://restcountries.com/v3.1/region/africa?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages',
+  'https://restcountries.com/v3.1/region/oceania?fields=cca3,name,capital,region,subregion,population,area,flags,currencies,languages',
+];
 
 export const fetchCountries = createAsyncThunk(
   'countries/fetchAll',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch(API_URL);
-      if (!response.ok) {
-        throw new Error(`REST Countries API returned ${response.status}`);
+      let data: Country[] = [];
+      const response = await fetch(PRIMARY_API_URL);
+
+      if (response.ok) {
+        data = await response.json();
+      } else {
+        const regionalResponses = await Promise.all(
+          FALLBACK_API_URLS.map((url) => fetch(url).then((r) => (r.ok ? r.json() : [])))
+        );
+        data = regionalResponses.flat();
       }
-      const data: Country[] = await response.json();
+
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error('Empty response from REST Countries API');
+      }
+
       const sorted = [...data].sort((a, b) =>
         a.name.common.localeCompare(b.name.common)
       );

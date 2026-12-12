@@ -1,20 +1,36 @@
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Provider } from 'react-redux';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useAppDispatch, useAppSelector } from './src/app/hooks';
+import { store } from './src/app/store';
+import { hydrateJournal } from './src/features/journal/journalSlice';
+import { hydrateSettings } from './src/features/settings/settingsSlice';
+import { RootNavigator } from './src/navigation/RootNavigator';
+
+const AppContent: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const themeMode = useAppSelector((state) => state.settings.themeMode);
+
+  useEffect(() => {
+    void dispatch(hydrateSettings());
+    void dispatch(hydrateJournal());
+  }, [dispatch]);
+
+  return (
+    <>
+      <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+      <RootNavigator />
+    </>
+  );
+};
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <AppContent />
+      </SafeAreaProvider>
+    </Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
