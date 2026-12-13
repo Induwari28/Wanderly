@@ -205,7 +205,7 @@ export const JournalHomeScreen: React.FC<Props> = ({ navigation }) => {
                 : 'Your scrapbook is ready'}
             </Text>
             <Text style={[styles.emptySub, { color: colors.textMuted }]}>
-              Open any destination in the Explore tab and tap "Add Entry" to log
+              Open any destination in the Explore tab and tap &quot;Add Entry&quot; to log
               notes and Polaroid snapshots.
             </Text>
           </ScrapbookCard>

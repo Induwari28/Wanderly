@@ -208,7 +208,7 @@ export const CountryListScreen: React.FC<Props> = ({ navigation }) => {
           ListEmptyComponent={
             <View style={styles.centered}>
               <Text style={[styles.statusText, { color: colors.textMuted }]}>
-                No countries match "{searchQuery}" in {selectedRegion}.
+                No countries match &quot;{searchQuery}&quot; in {selectedRegion}.
               </Text>
             </View>
           }

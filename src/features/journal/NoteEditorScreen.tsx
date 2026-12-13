@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Alert,
   Image,
@@ -35,16 +35,20 @@ export const NoteEditorScreen: React.FC<Props> = ({ route, navigation }) => {
     noteId ? state.journal.notes.find((n) => n.id === noteId) : undefined
   );
 
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(existingNote?.title ?? '');
   const [visitDate, setVisitDate] = useState(
-    new Date().toISOString().split('T')[0]
+    () => existingNote?.visitDate ?? new Date().toISOString().split('T')[0]
   );
-  const [body, setBody] = useState('');
-  const [photoUris, setPhotoUris] = useState<string[]>([]);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [body, setBody] = useState(existingNote?.body ?? '');
+  const [photoUris, setPhotoUris] = useState<string[]>(
+    () => existingNote?.photoUris.filter((uri) => !uri.startsWith('blob:')) ?? []
+  );
+  const [isFavorite, setIsFavorite] = useState(existingNote?.isFavorite ?? false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [prevExistingNote, setPrevExistingNote] = useState(existingNote);
 
-  useEffect(() => {
+  if (existingNote !== prevExistingNote) {
+    setPrevExistingNote(existingNote);
     if (existingNote) {
       setTitle(existingNote.title);
       setVisitDate(existingNote.visitDate);
@@ -52,7 +56,7 @@ export const NoteEditorScreen: React.FC<Props> = ({ route, navigation }) => {
       setPhotoUris(existingNote.photoUris.filter((uri) => !uri.startsWith('blob:')));
       setIsFavorite(existingNote.isFavorite);
     }
-  }, [existingNote]);
+  }
 
   const toPersistentUri = async (
     asset: ImagePicker.ImagePickerAsset

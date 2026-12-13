@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -31,11 +31,13 @@ export const SettingsScreen: React.FC = () => {
   const authUser = useAppSelector((state) => state.auth.user);
 
   const [nameInput, setNameInput] = useState(travelerName);
+  const [prevTravelerName, setPrevTravelerName] = useState(travelerName);
   const [savedNotice, setSavedNotice] = useState(false);
 
-  useEffect(() => {
+  if (travelerName !== prevTravelerName) {
+    setPrevTravelerName(travelerName);
     setNameInput(travelerName);
-  }, [travelerName]);
+  }
 
   const handleToggleTheme = (nextDark: boolean) => {
     void dispatch(persistThemeMode(nextDark ? 'dark' : 'light'));
