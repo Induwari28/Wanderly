@@ -2,6 +2,11 @@
 
 Wanderly is a cross-platform mobile and web travel discovery and scrapbook app built with **Expo (React Native)**, **TypeScript**, and **Redux Toolkit**. Styled with a tactile **Forest Green, Sage & Cream** scrapbook aesthetic (plus remembered **Night Forest Dark Mode**), it combines DummyJSON user authentication, live REST Countries discovery, a Digital Passport favourites collection, and an offline-capable personal travel journal with Polaroid photos.
 
+## Demo Video
+
+- **Watch the 3-Minute App Demo & Code Walkthrough**: [Wanderly Demo Video (Google Drive)](https://drive.google.com/file/d/1Vir7xhGed9VNZhljwexFnS5x5N-F3orU/view?usp=sharing)
+
+
 ## Core Features
 
 - **Auth & SecureStore**: Welcome onboarding, account registration with inline validation, DummyJSON login (`emilys` / `emilyspass`), secure JWT persistence with `expo-secure-store`, and logout.
